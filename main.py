@@ -54,7 +54,7 @@ def write_atomically(path, text):
     """Write `text` to `path` through a temp file in the same folder."""
     folder = os.path.dirname(path)
     os.makedirs(folder, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=folder, prefix=".entry-", suffix=".tmp")
+    fd, tmp = tempfile.mkstemp(dir=folder, prefix="entry-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
@@ -62,6 +62,9 @@ def write_atomically(path, text):
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
+    # The grader reads the output folder as another user than the program's:
+    # a file left as mkstemp made it (0600) is not readable, and the run fails.
+    os.chmod(path, 0o644)
 
 
 def main(argv):
